@@ -102,7 +102,7 @@ class GbxDevice(LK_Device):
 
 			if self.FW is None or self.FW == {}: continue
 			dev = self.DEVICE
-			if self.FW.get("pcb_ver") in (5, 6, 101):
+			if self.SupportsBaudRateChange():
 				self.PORT = ports[i]
 				baudrate = 1500000 if max_baud >= 1500000 else 1000000
 				if self.BAUDRATE != baudrate:
@@ -233,7 +233,11 @@ class GbxDevice(LK_Device):
 				pass
 			return False
 
+	def SupportsBaudRateChange(self):
+		return bool(self.FW and self.FW.get("pcb_ver") in (5, 6, 101))
+
 	def ChangeBaudRate(self, baudrate, keep_open=False):
+		if not self.SupportsBaudRateChange(): return
 		if baudrate == 1000000:
 			if self.DEVICE is None or not self.DEVICE.isOpen():
 				if not self.PORT: return
@@ -369,7 +373,14 @@ class GbxDevice(LK_Device):
 
 	def FirmwareUpdateAvailable(self):
 		self.FW_UPDATE_REQ = False
-		if self.FW["pcb_ver"] in (2, 4, 90, 100) or (self.FW["fw_ver"] == 0 and self.FW["pcb_ver"] == 101):
+		if self.FW["pcb_ver"] == 4:
+			# The v1.3 board uses its own L1 protocol and firmware image.
+			self.FW_UPDATE_REQ = not (
+				self.FW.get("cfw_id") == "L" and self.FW.get("fw_ver") == 1
+				and self.FW.get("fw_ts") == self.DEVICE_LATEST_FW_TS[4]
+			)
+			return self.FW_UPDATE_REQ
+		if self.FW["pcb_ver"] in (2, 90, 100) or (self.FW["fw_ver"] == 0 and self.FW["pcb_ver"] == 101):
 			self.FW_UPDATE_REQ = 2
 			return True
 		if self.FW["pcb_ver"] not in (5, 6): return False

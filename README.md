@@ -21,6 +21,8 @@ for Windows, Linux, macOS (→ [Download](#downloads))
 ### Compatible cartridge reader/writer hardware
 
 - [GBxCart RW](https://www.gbxcart.com/) (tested with v1.4, v1.4a and v1.4c)
+  - This fork also supports v1.3 with the bundled LK L1 firmware dated March 1, 2024. The reader runs at 1 Mbps. The v1.3 Pro passed Game Boy ROM backup tests. Cartridge writes and Game Boy Advance transfers remain untested on this revision.
+  - The v1.3 board lacks software power control and a connected CLK pin. Game Boy Camera Live View, e-Reader scanning, UART flow control and L16 unlock replay remain unavailable.
 - [GBFlash](https://github.com/simonkwng/GBFlash) (tested with v1.2 and v1.3)
 - [Joey Jr](https://bennvenn.myshopify.com/collections/game-cart-to-pc-interface/products/usb-gb-c-cart-dumper-the-joey-jr) (tested with V2++)
 - [Game Bub](https://gamebub.net/)
