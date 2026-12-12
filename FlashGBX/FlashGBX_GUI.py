@@ -1504,7 +1504,7 @@ class FlashGBX_GUI(QtWidgets.QMainWindow):
 				self.SetAGBReadMethod()
 				self.actGBxCartFlowControl.setVisible(self.CONN.DEVICE_NAME == "GBxCart RW")
 				self.actGBxCartFlowControl.setEnabled(bool(self.CONN.FW.get("uart_ack")))
-				self.actLimitBaudRate.setVisible(self.CONN.DEVICE_NAME == "GBxCart RW") # Limit Baud Rate
+				self.actLimitBaudRate.setVisible(hasattr(dev, "SupportsBaudRateChange") and dev.SupportsBaudRateChange())
 				self.actGBFlashCDCMode.setVisible(hasattr(self.CONN, "USBMode"))
 				self.actGBFlashCDCMode.setEnabled(self.CONN.FW.get("cfw_id") == "L" and self.CONN.FW.get("fw_ver", 0) >= 16)
 				self.actAutoPowerOff.setVisible(self.CONN.CanPowerCycleCart() and self.CONN.CanPowerCycleCart() and self.CONN.FW["fw_ver"] >= 12) # Auto Power Off
@@ -3861,7 +3861,8 @@ class FlashGBX_GUI(QtWidgets.QMainWindow):
 	def LimitBaudRateGBxCartRW(self, device=None):
 		if device is None: device = self.CONN
 		if device is None: return
-		if device.GetName() != "GBxCart RW" or str(self.SETTINGS.value("AutoLimitBaudRate", default="enabled")).lower() != "enabled": return
+		if not hasattr(device, "SupportsBaudRateChange") or not device.SupportsBaudRateChange(): return
+		if str(self.SETTINGS.value("AutoLimitBaudRate", default="enabled")).lower() != "enabled": return
 		if (str(self.SETTINGS.value("LimitBaudRate", default="enabled")).lower() == "enabled"
 			and str(self.SETTINGS.value("GBxCartFlowControl", default="enabled")).lower() == "enabled"): return
 		dprint("Setting “" + self.actLimitBaudRate.text().replace("&", "") + "” to “enabled”")
